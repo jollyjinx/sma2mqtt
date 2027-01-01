@@ -10,6 +10,32 @@ import Testing
 
 struct DeviceTests
 {
+    @Test
+    func gridEnergyCounters() throws
+    {
+        // Import and export in watt-seconds, followed by an unrelated reactive counter.
+        let data = """
+        534d 4100 0030 0010 6069 0001 0000 0001 0000 0000
+        0001 0800 0000 0000 0044 aa20
+        0002 0800 0000 0000 0089 5440
+        0003 0800 0000 0000 0000 0000
+        0000 0000
+        """.hexStringToData()
+        let counters = try SMAPacket(data: data).obis
+        #expect(counters.map(\.mqtt) == [.visible, .visible, .invisible])
+        let published = counters.filter { $0.mqtt == .visible }
+        #expect(published.map(\.topic) == ["counter/totalusage", "counter/totalfeedin"])
+
+        struct Payload: Decodable
+        {
+            let unit: String
+            let value: Decimal
+        }
+        let payloads = try published.map { try JSONDecoder().decode(Payload.self, from: JSONEncoder().encode($0)) }
+        #expect(payloads.map(\.unit) == ["kWh", "kWh"])
+        #expect(payloads.map(\.value) == [1.25, 2.5])
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.shouldRunIntegrationTests, "Requires --run-integration-tests or SMA_INTEGRATION_TESTS=1."))
     func sunnyManager() async throws
     {

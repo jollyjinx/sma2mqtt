@@ -110,6 +110,8 @@ Device-specific HTTP metadata can promote a better object ID for a path while re
 
 ## MQTT publication behavior
 
+The Sunny Home Manager publishes cumulative grid energy in kWh. With the default base topic and device name, OBIS 1.8.0 (import) appears on `sma/sunnymanager/counter/totalusage` and 2.8.0 (export) on `sma/sunnymanager/counter/totalfeedin`. Both use the normal non-retained heartbeat. For instantaneous power in watts use `immediate/usage` and `immediate/feedin`.
+
 - Changed values publish after the minimum emit interval.
 - Unchanged, non-retained values publish as a heartbeat after the unchanged interval.
 - Unchanged retained values remain suppressed because the broker already stores them.
